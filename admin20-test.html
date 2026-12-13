@@ -33,5 +33,21 @@ f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('button'),msg=
 }catch(err){host.textContent='Loading failed: '+err.message}
 };
 
+
+const brandEdit=editCatalog;
+editCatalog=async function(i){
+if(page!=='models')return brandEdit(i);
+const host=body(), current=models[i];host.textContent='Loading...';
+try{
+const [bs,ms]=await Promise.all([api('/rest/v1/brands?select=id,name'),api('/rest/v1/models?select=*')]);
+if(page!=='models'||body()!==host)return;
+const rec=ms.find(m=>current&&m.name===current[1]&&bs.find(b=>b.id===m.brand_id)?.name===current[0]);
+const keys=['Display size/type','Refresh rate','Chipset','Battery','Charging','Rear camera','Front camera','IP rating','OS','Weight','Compatibility','Other specifications'];
+host.innerHTML=panel('<button onclick="catalog()">‹ گەڕانەوە</button><h3>زیادکردن / دەستکاری مۆدێل</h3><form id="modform"><div class="banner" id="modelphoto">وێنەی مۆدێل</div><input type="file" accept="image/jpeg,image/png,image/webp" onchange="photo(this,\'modelphoto\')">'+select('براند',bs.map(b=>b.name),current?.[0]||brand)+select('Category',cats,rec?.category||'Mobile')+field('ناوی مۆدێل',rec?.name||'')+keys.map(k=>field(k,rec?.specs?.[k]||'')).join('')+'<button class="wide yellow" type="submit">پاشەکەوتکردن</button><p role="alert"></p></form>');
+const f=document.getElementById('modform'), file=f.querySelector('[type=file]'), inputs=f.querySelectorAll('[type=text]'), sels=f.querySelectorAll('select');
+f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('button'),msg=f.querySelector('p');const name=inputs[0].value.trim(), b=bs.find(x=>x.name===sels[0].value);if(!name||!b)return;btn.disabled=true;try{const specs={...(rec?.specs||{})};keys.forEach((k,j)=>{specs[k]=inputs[j+1].value.trim()});let data={name,brand_id:b.id,category:sels[1].value,specs};if(file.files[0]){const img=file.files[0];if(!['image/jpeg','image/png','image/webp'].includes(img.type)||img.size>5242880)throw Error('Image format / 5MB limit');const path=crypto.randomUUID()+'.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[img.type]);const res=await fetch(URLBASE+'/storage/v1/object/catalog-images/'+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':img.type},body:img});if(!res.ok)throw Error('Upload HTTP '+res.status);data.image_url=URLBASE+'/storage/v1/object/public/catalog-images/'+path}await api('/rest/v1/models'+(rec?'?id=eq.'+encodeURIComponent(rec.id):''),rec?'PATCH':'POST',data);const fresh=await api('/rest/v1/models?select=name,brand_id,category&order=id');models=fresh.map(m=>[bs.find(b=>b.id===m.brand_id)?.name,m.name,m.category]);msg.textContent='پاشەکەوت کرا';btn.disabled=true;}catch(err){msg.textContent='پاشەکەوتکردن پشتڕاست نەکراوەتەوە: '+err.message;btn.disabled=false}};
+}catch(err){host.textContent='Loading failed: '+err.message}
+};
+
 loginView();
 </script></body></html>
