@@ -66,5 +66,21 @@ f.onsubmit=async e=>{e.preventDefault();const msg=f.querySelector('p'),btn=f.que
 }catch(err){host.textContent='Loading failed: '+err.message}
 };
 
+
+ads=async function(){
+const host=body(), selected=slot;host.textContent='Loading...';
+try{
+const [bs,as]=await Promise.all([api('/rest/v1/brands?select=id,name&order=name'),api('/rest/v1/ads?select=*&order=id')]);
+if(page!=='ads'||body()!==host||slot!==selected)return;
+const matches=as.filter(a=>a.position===selected), rec=matches[0];
+host.innerHTML='<div class="tabs">'+[1,2,3,4].map(i=>'<button class="'+(selected===i?'active':'')+'" onclick="slot='+i+';ads()">'+i+'</button>').join('')+'</div>'+panel('<form id="adform"><div class="banner" id="banner">1080 × 400</div><label>وێنەی بانەر</label><input type="file" accept="image/jpeg,image/png,image/webp" onchange="photo(this,\'banner\')"><label>براند</label><select id="adbrand"></select>'+check('چالاک',rec?.active??false)+'<button class="wide yellow" type="submit">پاشەکەوتکردن</button><p role="alert"></p></form>');
+const f=document.getElementById('adform'), sel=f.querySelector('select'), btn=f.querySelector('button'), msg=f.querySelector('p');
+sel.replaceChildren(new Option('—',''),...bs.map(b=>new Option(b.name,String(b.id))));sel.value=String(rec?.brand_id??'');
+if(rec?.image_url){try{const u=new URL(rec.image_url);if(u.protocol==='https:'){const im=document.createElement('img');im.src=u.href;document.getElementById('banner').replaceChildren(im)}}catch{}}
+if(matches.length>1){btn.disabled=true;msg.textContent='Duplicate banner slot — database review required';return}
+f.onsubmit=async e=>{e.preventDefault();const img=f.querySelector('[type=file]').files[0],active=f.querySelector('[type=checkbox]').checked;let image_url=rec?.image_url;if(!img&&!image_url){msg.textContent='وێنە هەڵبژێرە';return}if(img&&(!['image/jpeg','image/png','image/webp'].includes(img.type)||img.size>5242880)){msg.textContent='JPG / PNG / WebP • max 5MB';return}btn.disabled=true;try{if(img){const path='ads/'+crypto.randomUUID()+'.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[img.type]);const res=await fetch(URLBASE+'/storage/v1/object/catalog-images/'+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':img.type},body:img});if(!res.ok)throw Error('Upload HTTP '+res.status);image_url=URLBASE+'/storage/v1/object/public/catalog-images/'+path}await api('/rest/v1/ads'+(rec?'?id=eq.'+encodeURIComponent(rec.id):''),rec?'PATCH':'POST',{position:selected,brand_id:sel.value?Number(sel.value):null,image_url,active});const saved=await api('/rest/v1/ads?position=eq.'+selected+'&select=*');if(!saved.some(a=>a.image_url===image_url&&a.active===active&&String(a.brand_id??'')===sel.value))throw Error('Readback mismatch');msg.textContent='پاشەکەوت کرا';}catch(err){msg.textContent='پاشەکەوتکردن پشتڕاست نەکراوەتەوە: '+err.message;btn.disabled=false}};
+}catch(err){host.textContent='Loading failed: '+err.message}
+};
+
 loginView();
 </script></body></html>
