@@ -82,5 +82,34 @@ f.onsubmit=async e=>{e.preventDefault();const img=f.querySelector('[type=file]')
 }catch(err){host.textContent='Loading failed: '+err.message}
 };
 
+
+const oldListing=listing,oldRows=listingRows;let livePosts=[];
+listing=async function(){
+if(page!=='posts')return oldListing();
+const host=body();host.textContent='Loading...';
+try{
+const data=await api('/rest/v1/listings?select=*&order=created_at.desc');
+if(page!=='posts'||body()!==host)return;
+livePosts=data;
+host.innerHTML=stats(config.posts.map(x=>[...x,data.filter(p=>p.status===x[0]).length]))+'<input placeholder="گەڕان..." value="'+esc(query)+'" oninput="query=this.value;listingRows()"><select onchange="filter=this.value;listingRows()">'+opt(['all','shop','individual'],filter)+'</select><div id="listrows"></div>';
+listingRows();
+}catch(err){host.textContent='Loading failed: '+err.message}
+};
+listingRows=function(){
+if(page!=='posts')return oldRows();
+document.getElementById('listrows').innerHTML=livePosts.map((p,i)=>({p,i})).filter(({p})=>(status==='all'||p.status===status)&&(filter==='all'||(filter==='shop'?!!p.shop_id:!p.shop_id))&&[p.id,p.city,p.variant_id,p.seller_id].join(' ').toLowerCase().includes(query.toLowerCase())).map(({p,i})=>row('Variant #'+esc(p.variant_id),esc(p.city)+' • '+esc(p.price)+' '+esc(p.currency)+' • '+esc(p.status),'▤','postDetail('+i+')')).join('')||empty('هیچ پۆستێک نییە');
+};
+function postDetail(i){
+const p=livePosts[i];if(!p)return;
+body().innerHTML=panel('<button onclick="listing()">‹ گەڕانەوە</button><h3>Variant #'+esc(p.variant_id)+'</h3>'+lines([['ID',p.id],['Seller',p.seller_id],['Kind',p.kind],['Color',p.color],['SIM',p.sim],['Battery',p.battery_health],['Cleanliness',p.cleanliness],['Price',p.price+' '+p.currency],['City',p.city],['Notes',p.notes],['Status',p.status]].map(([k,v])=>[k,esc(v??'—')]))+'<div id="postphotos"></div><button class="wide yellow" onclick="moderatePost('+i+',\'approved\')">پەسەندکردنی پۆست</button><button class="wide danger" onclick="moderatePost('+i+',\'rejected\')">ڕەتکردنەوە</button><p id="postmsg" role="alert"></p>');
+const target=document.getElementById('postphotos');
+for(const path of (p.photos||[])){if(typeof path!=='string'||path.includes('..')||path.startsWith('http'))continue;const img=document.createElement('img');img.alt='Listing photo';img.style.width='100%';target.append(img);api('/storage/v1/object/sign/listing-images/'+path.split('/').map(encodeURIComponent).join('/'),'POST',{expiresIn:120}).then(x=>{if(x.signedURL?.startsWith('/object/sign/'))img.src=URLBASE+'/storage/v1'+x.signedURL}).catch(()=>{img.alt='Photo unavailable'})}
+}
+async function moderatePost(i,next){
+const p=livePosts[i],msg=document.getElementById('postmsg');if(!p||!['approved','rejected'].includes(next)||!confirm('دڵنیایت؟'))return;
+const buttons=body().querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+try{await api('/rest/v1/listings?id=eq.'+encodeURIComponent(p.id)+'&status=eq.'+encodeURIComponent(p.status),'PATCH',{status:next});const saved=await api('/rest/v1/listings?id=eq.'+encodeURIComponent(p.id)+'&select=status');if(saved[0]?.status!==next)throw Error('Readback mismatch');await listing()}catch(err){msg.textContent='بڕیار پشتڕاست نەکراوەتەوە: '+err.message;buttons.forEach(b=>b.disabled=false)}
+}
+
 loginView();
 </script></body></html>
