@@ -151,5 +151,13 @@ try{const data=await api('/rest/v1/reports?select=id,reporter_id,listing_id,reas
 listingRows=function(){if(page!=='reports')return ordersRows();document.getElementById('listrows').innerHTML=liveReports.map((p,i)=>({p,i})).filter(({p})=>[p.id,p.listing_id,p.reason].join(' ').toLowerCase().includes(query.toLowerCase())).map(({p,i})=>row(esc(p.id.slice(0,8)),esc(p.reason),'⚑','reportDetail('+i+')')).join('')||empty('هیچ ڕاپۆرتێک نییە')};
 async function reportDetail(i){const p=liveReports[i];if(!p)return;const host=body();host.textContent='Loading...';try{const a=await api('/rest/v1/listings?id=eq.'+encodeURIComponent(p.listing_id)+'&select=id,seller_id,variant_id,status');if(page!=='reports'||body()!==host)return;host.innerHTML=panel('<button onclick="listing()">‹ گەڕانەوە</button><h3>Report</h3>'+lines([['ID',p.id],['Reporter',p.reporter_id],['Listing',p.listing_id],['Reason',p.reason],['Created',p.created_at],['Seller',a[0]?.seller_id],['Variant',a[0]?.variant_id],['Listing status',a[0]?.status]].map(([k,v])=>[k,esc(v??'—')]))+disabled('چارەسەرکردنی ڕاپۆرت')+disabled('ڕەتکردنەوەی ڕاپۆرت','')+'<small>Read only — status and admin notes require database migration.</small>')}catch(err){host.textContent='Loading failed: '+err.message}}
 
+
+const originalNotifications=notifications;
+notifications=function(history=false){
+originalNotifications(history);
+const notice=document.createElement('p');notice.textContent='پێشبینین تەنها — ناردن و مێژووی ئاگاداری هێشتا چالاک نەکراون.';body().prepend(notice);
+body().querySelectorAll('input[type=checkbox]').forEach(x=>{x.disabled=true;x.checked=false});
+};
+
 loginView();
 </script></body></html>
