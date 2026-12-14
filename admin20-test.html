@@ -111,5 +111,24 @@ const buttons=body().querySelectorAll('button');buttons.forEach(b=>b.disabled=tr
 try{await api('/rest/v1/listings?id=eq.'+encodeURIComponent(p.id)+'&status=eq.'+encodeURIComponent(p.status),'PATCH',{status:next});const saved=await api('/rest/v1/listings?id=eq.'+encodeURIComponent(p.id)+'&select=status');if(saved[0]?.status!==next)throw Error('Readback mismatch');await listing()}catch(err){msg.textContent='بڕیار پشتڕاست نەکراوەتەوە: '+err.message;buttons.forEach(b=>b.disabled=false)}
 }
 
+
+const postsListing=listing,postsRows=listingRows,oldDetail=detail;let liveShops=[];
+listing=async function(){
+if(page!=='shops')return postsListing();
+const host=body();host.textContent='Loading...';
+try{const data=await api('/rest/v1/shops?select=id,owner_id,name,city,address,approved&order=name');if(page!=='shops'||body()!==host)return;liveShops=data;
+host.innerHTML=stats([['all','هەموو دوکانەکان',data.length],['approved','پەسەندکراو',data.filter(s=>s.approved).length],['pending','پەسەند نەکراو',data.filter(s=>!s.approved).length]])+'<button class="wide yellow" onclick="shopEdit(-1)">+ دوکانی نوێ زیاد بکە</button><input placeholder="گەڕان..." value="'+esc(query)+'" oninput="query=this.value;listingRows()"><select onchange="city=this.value;listingRows()">'+opt(['all',...cities],city)+'</select><div id="listrows"></div>';listingRows();
+}catch(err){host.textContent='Loading failed: '+err.message}
+};
+listingRows=function(){
+if(page!=='shops')return postsRows();
+document.getElementById('listrows').innerHTML=liveShops.map((s,i)=>({s,i})).filter(({s})=>(status==='all'||(status==='approved'?s.approved:!s.approved))&&(city==='all'||city===s.city)&&[s.name,s.address,s.city].join(' ').toLowerCase().includes(query.toLowerCase())).map(({s,i})=>row(esc(s.name),esc(s.city)+' • '+(s.approved?'پەسەندکراو':'پەسەند نەکراو'),'⌂','shopEdit('+i+')')).join('')||empty('هیچ دوکانێک نییە');
+};
+function shopEdit(i){
+const s=liveShops[i];body().innerHTML=panel('<button onclick="listing()">‹ گەڕانەوە</button><h3>زانیاری دوکان</h3><form id="shopform">'+field('ناوی دوکان',s?.name)+field('Owner Account UUID',s?.owner_id)+select('شار',cities,s?.city)+field('ناونیشان',s?.address)+check('پەسەندکراو',s?.approved??false)+'<button class="wide yellow" type="submit">پاشەکەوتکردن</button><p role="alert"></p></form><small>پەسەندکردن تەنها دوای پشکنینی خاوەندارێتی.</small>');
+const f=document.getElementById('shopform'),ins=f.querySelectorAll('[type=text]'),btn=f.querySelector('button'),msg=f.querySelector('p');
+f.onsubmit=async e=>{e.preventDefault();const data={name:ins[0].value.trim(),owner_id:ins[1].value.trim(),city:f.querySelector('select').value,address:ins[2].value.trim(),approved:f.querySelector('[type=checkbox]').checked};if(!data.name||!data.address||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data.owner_id)){msg.textContent='ناو، ناونیشان و UUID ـی ئەکاونتی واقعی بنووسە';return}if(!confirm('دڵنیایت لە زانیاری و دەسەڵاتی دوکان؟'))return;btn.disabled=true;try{if(s){await api('/rest/v1/shops?id=eq.'+encodeURIComponent(s.id),'PATCH',data);const a=await api('/rest/v1/shops?id=eq.'+encodeURIComponent(s.id)+'&select=*');if(!a.some(x=>Object.keys(data).every(k=>x[k]===data[k])))throw Error('Readback mismatch')}else{const id=crypto.randomUUID();await api('/rest/v1/shops','POST',{...data,id});const a=await api('/rest/v1/shops?id=eq.'+id+'&select=*');if(!a.some(x=>Object.keys(data).every(k=>x[k]===data[k])))throw Error('Readback mismatch')}msg.textContent='پاشەکەوت کرا';}catch(err){msg.textContent='پاشەکەوتکردن پشتڕاست نەکراوەتەوە: '+err.message;btn.disabled=false}};
+}
+
 loginView();
 </script></body></html>
