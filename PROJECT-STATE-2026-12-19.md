@@ -31,3 +31,12 @@
 3. Confirm remaining seller correction/resubmission flow, then proceed to other admin modules; only publish after checks.
  
 No user passwords or secret keys included.
+
+
+## Follow-up checkpoint — seller correction/resubmission
+- Source commit before this record: cfba24257ffbc49f82d9f69b42d1fc19a9efc022.
+- Kurd1: seller opens the same returned listing from the review feedback, changes only the marked fields, and resubmits to pending. Catalog selection restricts unmarked brand/model/RAM/storage; replacing marked photos is optional.
+- Admin20: shows previously marked fields and optional note when the seller resubmits, so the admin can check the corrections.
+- Draft SQL: guarded security-invoker resubmission RPC checks current authenticated ownership, latest review ID, allowed field keys, catalog and photo constraints, listing state, and shop approval. Existing production RLS was not changed; direct existing seller edit permissions still require an end-to-end security review.
+- Blob IDs: pilot 1d462d35cabca951361b895d0bb0952a4e7f3ce9; admin 626cca7b8967eee0c7917c3b8b3f515a5436a037; SQL 84e9dde5c8cca30ebf750e652aec5dabdfbe51e9.
+- Verified syntax and mocked correction and rejection tests, including same listing ID, exact marked field payload, pending readback, and failure handling. No separate Supabase test branch currently exists; no production SQL or data was changed. Live database execution and browser end-to-end testing remain pending.
