@@ -49,12 +49,21 @@ async function previewReviewPhotos(x,host,access){
  }
  if(host.isConnected&&!host.children.length&&x.photos?.length)host.textContent='وێنەکان نەکرانەوە؛ دووبارە هەوڵ بدەرەوە.';
 }
+async function showPreviousReview(x,host,access){
+ try{
+  const rows=await api('/rest/v1/listing_review_feedback?listing_id=eq.'+encodeURIComponent(x.id)+'&select=fields,note,created_at&order=created_at.desc,id.desc&limit=1','GET',undefined,access);
+  if(!host.isConnected||token!==access||!rows.length)return;
+  const r=rows[0];if(!Array.isArray(r.fields)||!r.fields.length)return;
+  host.hidden=false;
+  host.innerHTML='<small>'+ (x.status==='pending'?'پۆست دووبارە نێردراوەتەوە؛ خانە هەڵەکانی پشکنینی پێشوو:':'پشکنینی پێشوو:')+'</small><p style="color:#ffcf23;overflow-wrap:anywhere">'+r.fields.map(k=>esc(reviewFieldLabels[k]||k)).join(' • ')+'</p>'+(r.note?'<small style="overflow-wrap:anywhere">'+esc(r.note)+'</small>':'');
+ }catch{}
+}
 function realPostDetail(i){
  const x=realPosts[i];if(!x)return;const pending=x.status==='pending',rows=postReviewRows(x);
  const fieldRow=([k,v])=>pending?'<button type="button" data-review-field="'+k+'" aria-pressed="false" class="wide" style="margin:3px 0;display:flex;justify-content:space-between;align-items:center;text-align:right;gap:12px"><span>'+esc(reviewFieldLabels[k])+'</span><span style="overflow-wrap:anywhere;text-align:left">'+esc(String(v??'—'))+' <span data-review-mark aria-hidden="true">○</span></span></button>':'<div class="line"><span>'+esc(reviewFieldLabels[k])+'</span><b>'+esc(String(v??'—'))+'</b></div>';
- body().innerHTML=panel('<button onclick="renderRealPosts()">‹ گەڕانەوە</button><h3>'+esc(postTitle(x))+'</h3>'+lines([['جۆر',esc(x.kind)],['دۆخ',esc(x.status)]])+'<div id="postActions">'+(pending?'<p class="notice">بۆ دیاریکردنی هەڵە، ڕاستەوخۆ لەسەر خانەکە کلیک بکە.</p>':'')+rows.map(fieldRow).join('')+'<div id="reviewPhotos" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0"></div>'+(pending?'<p id="reviewCount" role="status" class="notice">0 خانەی دیاریکراو</p><textarea id="reviewNote" maxlength="500" placeholder="تێبینی (ئیختیاری)"></textarea><button class="wide yellow" id="approvePost" onclick="moderatePost('+i+',\'approved\')">پەسەندکردنی پۆست</button><button class="wide danger" id="returnPost" disabled onclick="moderatePost('+i+',\'rejected\')">گەڕاندنەوە بۆ فرۆشیار</button>':'')+'<small id="postMsg" role="status"></small></div>');
+ body().innerHTML=panel('<button onclick="renderRealPosts()">‹ گەڕانەوە</button><h3>'+esc(postTitle(x))+'</h3>'+lines([['جۆر',esc(x.kind)],['دۆخ',esc(x.status)]])+'<div id="postActions"><div class="panel" id="previousReview" hidden></div>'+(pending?'<p class="notice">بۆ دیاریکردنی هەڵە، ڕاستەوخۆ لەسەر خانەکە کلیک بکە.</p>':'')+rows.map(fieldRow).join('')+'<div id="reviewPhotos" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0"></div>'+(pending?'<p id="reviewCount" role="status" class="notice">0 خانەی دیاریکراو</p><textarea id="reviewNote" maxlength="500" placeholder="تێبینی (ئیختیاری)"></textarea><button class="wide yellow" id="approvePost" onclick="moderatePost('+i+',\'approved\')">پەسەندکردنی پۆست</button><button class="wide danger" id="returnPost" disabled onclick="moderatePost('+i+',\'rejected\')">گەڕاندنەوە بۆ فرۆشیار</button>':'')+'<small id="postMsg" role="status"></small></div>');
  const f=document.getElementById('postActions');if(pending){f.querySelectorAll('[data-review-field]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.style.borderColor=on?'#ff7777':'';b.style.background=on?'#402528':'';b.querySelector('[data-review-mark]').textContent=on?'✕':'○';syncReviewSelection(f);});syncReviewSelection(f);}
- previewReviewPhotos(x,document.getElementById('reviewPhotos'),token);
+ previewReviewPhotos(x,document.getElementById('reviewPhotos'),token);showPreviousReview(x,document.getElementById('previousReview'),token);
 }
 async function moderatePost(i,next){
  const x=realPosts[i],access=token,f=document.getElementById('postActions'),msg=document.getElementById('postMsg');if(!x||!access||!f||x.status!=='pending'||!['approved','rejected'].includes(next))return;
