@@ -8,9 +8,11 @@ function editCatalog(i){let b=page==='brands',p=page==='prices',x=(b?brands.map(
 function pricePreview(){document.getElementById('priceview').textContent=Number(document.getElementById('amount').value||0).toLocaleString()+' '+document.getElementById('curr').value}
 const config={posts:[['pending','چاوەڕوانی پەسەندکردن'],['approved','پەسەندکراو'],['rejected','ڕەتکراوە'],['sold','فرۆشراو']],shops:[['all','هەموو دوکانەکان'],['approved','پەسەندکراو'],['pending','چاوەڕوان'],['blocked','ناچالاک']],users:[['all','هەموو بەکارهێنەران'],['individual','ئەکاونتی کەسی'],['shop','ئەکاونتی دوکان'],['blocked','بلۆککراوەکان']],orders:[['all','هەموو داواکارییەکان'],['pending','چاوەڕوان'],['completed','تەواوکراو'],['cancelled','هەڵوەشاوە']],reports:[['all','هەموو ڕاپۆرتەکان'],['pending','چاوەڕوانی پشکنین'],['resolved','چارەسەرکراو'],['dismissed','ڕەتکراوە']]};function listing(){if(page==='posts'){loadRealPosts();return}if(page==='shops'){loadRealShops();return}body().innerHTML=stats(config[page].map(x=>[...x,page==='users'?'—':demo&&['all','pending'].includes(x[0])?1:0]))+(page==='shops'?'<button class="wide yellow" onclick="detail(true)">+ دوکانی نوێ زیاد بکە</button>':'')+`<input placeholder="گەڕان..." value="${esc(query)}" oninput="query=this.value;listingRows()">`+(page==='shops'?`<select onchange="city=this.value;listingRows()">${opt(['all',...cities],city)}</select>`:page==='posts'?`<select onchange="filter=this.value;listingRows()">${opt(['all','shop','individual'],filter)}</select>`:page==='reports'?`<select onchange="reason=this.value;listingRows()">${opt(['all','زانیاری هەڵە','فێڵ و ساختەکاری','وێنەی ساختە','نرخی نادروست','هۆکاری تر'],reason)}</select>`:'')+(page==='users'?panel('<h3>♔ Owner</h3><small>خاوەنی سەرەکی • ١ ئەدمین</small>'):'')+`<div id="listrows"></div><label><input type="checkbox" ${demo?'checked':''} onchange="demo=this.checked;listing()">پیشاندانی نموونە</label>`;listingRows()}
 let realPosts=[];
+const reviewFieldLabels={brand:'براند',model:'مۆدێل',ram:'RAM',storage:'Storage',price:'نرخ',currency:'جۆری پارە',city:'شار',color:'ڕەنگ',sim:'SIM',region_code:'کۆدی ناوچە',photos:'وێنە',stock_quantity:'چەند دانە بەردەستە؟',device_condition:'دۆخی مۆبایل',warranty:'گەرەنتی',battery_health:'تەندروستی پاتری',cycles:'Cycle Count',cleanliness:'ڕێژەی پاکی',box_included:'کارتۆن',charger_included:'شارژەر',notes:'زانیاری تر'};
+const postTitle=x=>[x.variants?.models?.brands?.name,x.variants?.models?.name].filter(Boolean).join(' ')||'Variant '+String(x.variant_id);
 async function loadRealPosts(){
  const host=body(),access=token;if(!host||!access)return;host.textContent='چاوەڕوان بە...';
- try{const data=await api('/rest/v1/listings?select=id,kind,variant_id,shop_id,price,currency,city,status,created_at,device_condition,stock_quantity,battery_health,cycles,notes,expires_at&order=created_at.desc','GET',undefined,access);if(page!=='posts'||body()!==host||token!==access)return;realPosts=data;counts.listings=data.length;renderRealPosts();}catch{if(body()===host)host.textContent='خوێندنەوەی پۆستەکان سەرکەوتوو نەبوو.';}
+ try{const data=await api('/rest/v1/listings?select=id,kind,variant_id,shop_id,price,currency,city,status,created_at,device_condition,stock_quantity,battery_health,cycles,notes,expires_at,color,sim,region_code,warranty,cleanliness,box_included,charger_included,photos,variants(ram_gb,storage_gb,models(name,brands(name)))&order=created_at.desc','GET',undefined,access);if(page!=='posts'||body()!==host||token!==access)return;realPosts=data;counts.listings=data.length;renderRealPosts();}catch{if(body()===host)host.textContent='خوێندنەوەی پۆستەکان سەرکەوتوو نەبوو.';}
 }
 function renderRealPosts(){
  const states=[['all','هەموو'],...config.posts,['removed','لابراو'],['expired','بەسەرچوو']];
@@ -18,22 +20,66 @@ function renderRealPosts(){
  const el=document.getElementById('realPostSearch');el.value=query;el.oninput=()=>{query=el.value;realPostRows()};realPostRows();
 }
 function realPostRows(){
- document.getElementById('realPostRows').innerHTML=realPosts.map((x,i)=>({x,i})).filter(({x})=>(status==='all'||x.status===status)&&[x.id,x.variant_id,x.city,x.kind,x.price].join(' ').toLowerCase().includes(query.toLowerCase())).map(({x,i})=>row('Variant '+esc(String(x.variant_id)),esc([x.kind,x.price,x.currency,x.city,x.status].join(' • ')),'◇','realPostDetail('+i+')')).join('')||empty('هیچ پۆستێک نییە');
+ document.getElementById('realPostRows').innerHTML=realPosts.map((x,i)=>({x,i})).filter(({x})=>(status==='all'||x.status===status)&&[postTitle(x),x.id,x.variant_id,x.city,x.kind,x.price].join(' ').toLowerCase().includes(query.toLowerCase())).map(({x,i})=>row(esc(postTitle(x)),esc([x.kind,x.price,x.currency,x.city,x.status].join(' • ')),'◇','realPostDetail('+i+')')).join('')||empty('هیچ پۆستێک نییە');
+}
+function postReviewRows(x){
+ const v=x.variants||{},m=v.models||{},gb=n=>n==null?'—':n+' GB',pct=n=>n==null?'—':n+'%',yn=n=>n==null?'—':n?'هەیە':'نییە';
+ const rows=[['brand',m.brands?.name],['model',m.name||'Variant '+x.variant_id]];
+ if(v.ram_gb!=null&&m.brands?.name!=='Apple')rows.push(['ram',gb(v.ram_gb)]);
+ rows.push(['storage',gb(v.storage_gb)],['price',x.price],['currency',x.currency],['color',x.color]);
+ if(m.brands?.name==='Apple'||x.sim!=null)rows.push(['sim',x.sim]);
+ if(m.brands?.name==='Apple'||x.region_code!=null)rows.push(['region_code',x.region_code]);
+ rows.push(['city',x.city],['device_condition',x.device_condition]);
+ if(x.kind==='new')rows.push(['stock_quantity',x.stock_quantity],['warranty',x.warranty]);
+ if(x.kind==='used'){if(m.brands?.name==='Apple'||x.battery_health!=null)rows.push(['battery_health',pct(x.battery_health)]);if(m.brands?.name==='Apple'||x.cycles!=null)rows.push(['cycles',x.cycles]);rows.push(['cleanliness',pct(x.cleanliness)],['box_included',yn(x.box_included)],['charger_included',yn(x.charger_included)]);}
+ rows.push(['photos',Array.isArray(x.photos)?x.photos.length+' وێنە':'—'],['notes',x.notes]);
+ return rows;
+}
+function syncReviewSelection(f){
+ const marked=[...f.querySelectorAll('[data-review-field][aria-pressed="true"]')];
+ f.querySelector('#reviewCount').textContent=marked.length+' خانەی دیاریکراو';
+ f.querySelector('#approvePost').disabled=marked.length>0;
+ f.querySelector('#returnPost').disabled=marked.length===0;
+}
+async function previewReviewPhotos(x,host,access){
+ for(const path of (Array.isArray(x.photos)?x.photos:[]).slice(0,3)){
+  if(!host.isConnected||token!==access)return;
+  if(typeof path!=='string'||!path.includes('/')||path.split('/').some(s=>s==='..'||s==='.'))continue;
+  try{const val=await api('/storage/v1/object/sign/listing-images/'+path.split('/').map(encodeURIComponent).join('/'),'POST',{expiresIn:300},access);const url=val?.signedURL;if(!host.isConnected||token!==access)return;if(typeof url!=='string'||!url.startsWith('/object/sign/'))continue;const img=document.createElement('img');img.src=URLBASE+'/storage/v1'+url;img.alt='وێنەی پۆست';img.style.cssText='width:100%;height:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;background:#111214';host.append(img);}catch{}
+ }
+ if(host.isConnected&&!host.children.length&&x.photos?.length)host.textContent='وێنەکان نەکرانەوە؛ دووبارە هەوڵ بدەرەوە.';
 }
 function realPostDetail(i){
- const x=realPosts[i];if(!x)return;body().innerHTML=panel('<button onclick="renderRealPosts()">‹ گەڕانەوە</button><h3>Variant '+esc(String(x.variant_id))+'</h3>'+lines([['جۆر',x.kind],['نرخ',x.price+' '+x.currency],['شار',x.city],['دۆخ',x.status],['ستۆک',x.stock_quantity],['Battery',x.battery_health],['Cycles',x.cycles],['Condition',x.device_condition],['تێبینی',x.notes]].map(([k,v])=>[k,esc(String(v??'—'))]))+'<div id="postActions">'+(x.status==='pending'?'<fieldset id="reviewFields"><legend>خانە هەڵەکان دیاری بکە</legend>'+[['price','نرخ'],['currency','جۆری پارە'],['variant_id','مۆدێل / RAM / Storage'],['color','ڕەنگ'],['sim','SIM'],['region_code','کۆدی ناوچە'],['photos','وێنە'],['stock_quantity','چەند دانە بەردەستە؟'],['notes','زانیاری تر']].map(([k,v])=>'<label style="display:block;padding:8px"><input type="checkbox" value="'+k+'"> '+v+'</label>').join('')+'<textarea id="reviewNote" maxlength="500" placeholder="تێبینی (ئیختیاری)"></textarea></fieldset>':'')+''+(x.status==='pending'?'<button class="wide yellow" onclick="moderatePost('+i+',\'approved\')">پەسەندکردنی پۆست</button><button class="wide danger" onclick="moderatePost('+i+',\'rejected\')">ڕەتکردنەوە</button>':'')+'<small id="postMsg"></small></div>');
+ const x=realPosts[i];if(!x)return;const pending=x.status==='pending',rows=postReviewRows(x);
+ const fieldRow=([k,v])=>pending?'<button type="button" data-review-field="'+k+'" aria-pressed="false" class="wide" style="margin:3px 0;display:flex;justify-content:space-between;align-items:center;text-align:right;gap:12px"><span>'+esc(reviewFieldLabels[k])+'</span><span style="overflow-wrap:anywhere;text-align:left">'+esc(String(v??'—'))+' <span data-review-mark aria-hidden="true">○</span></span></button>':'<div class="line"><span>'+esc(reviewFieldLabels[k])+'</span><b>'+esc(String(v??'—'))+'</b></div>';
+ body().innerHTML=panel('<button onclick="renderRealPosts()">‹ گەڕانەوە</button><h3>'+esc(postTitle(x))+'</h3>'+lines([['جۆر',esc(x.kind)],['دۆخ',esc(x.status)]])+'<div id="postActions">'+(pending?'<p class="notice">بۆ دیاریکردنی هەڵە، ڕاستەوخۆ لەسەر خانەکە کلیک بکە.</p>':'')+rows.map(fieldRow).join('')+'<div id="reviewPhotos" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0"></div>'+(pending?'<p id="reviewCount" role="status" class="notice">0 خانەی دیاریکراو</p><textarea id="reviewNote" maxlength="500" placeholder="تێبینی (ئیختیاری)"></textarea><button class="wide yellow" id="approvePost" onclick="moderatePost('+i+',\'approved\')">پەسەندکردنی پۆست</button><button class="wide danger" id="returnPost" disabled onclick="moderatePost('+i+',\'rejected\')">گەڕاندنەوە بۆ فرۆشیار</button>':'')+'<small id="postMsg" role="status"></small></div>');
+ const f=document.getElementById('postActions');if(pending){f.querySelectorAll('[data-review-field]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.style.borderColor=on?'#ff7777':'';b.style.background=on?'#402528':'';b.querySelector('[data-review-mark]').textContent=on?'✕':'○';syncReviewSelection(f);});syncReviewSelection(f);}
+ previewReviewPhotos(x,document.getElementById('reviewPhotos'),token);
 }
 async function moderatePost(i,next){
  const x=realPosts[i],access=token,f=document.getElementById('postActions'),msg=document.getElementById('postMsg');if(!x||!access||!f||x.status!=='pending'||!['approved','rejected'].includes(next))return;
- if(next==='rejected'){msg.textContent='ئەم بەشە هێشتا بە داتابەیس نەبەستراوەتەوە.';return;}if(!confirm(next==='approved'?'پۆستەکە پەسەند بکەیت؟':'پۆستەکە ڕەت بکەیتەوە؟'))return;
- const buttons=[...f.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
+ const fields=[...f.querySelectorAll('[data-review-field][aria-pressed="true"]')].map(b=>b.dataset.reviewField),note=f.querySelector('#reviewNote').value.trim();
+ if(next==='approved'&&fields.length){msg.textContent='سەرەتا خانە دیاریکراوەکان لاببە.';return;}
+ if(next==='rejected'&&!fields.length){msg.textContent='خانەی هەڵە دیاری بکە.';return;}
+ if(!confirm(next==='approved'?'پۆستەکە پەسەند بکەیت؟':'پۆستەکە لەگەڵ '+fields.length+' خانەی هەڵە بگەڕێنرێتەوە بۆ فرۆشیار؟'))return;
+ const buttons=[...f.querySelectorAll('button,textarea')];buttons.forEach(b=>b.disabled=true);
  try{
- if(await api('/rest/v1/rpc/am_i_admin','POST',{},access)!==true)throw Error('role');
- const res=await fetch(URLBASE+'/rest/v1/listings?id=eq.'+encodeURIComponent(x.id)+'&status=eq.pending',{method:'PATCH',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({status:next}),cache:'no-store'});
- if(!res.ok)throw Error('update');const rows=await res.json();if(rows.length!==1||rows[0].id!==x.id||rows[0].status!==next)throw Error('verify');
- if(page!=='posts'||token!==access||!f.isConnected)return;
- realPosts[i]={...x,...rows[0]};realPostDetail(i);document.getElementById('postMsg').textContent='پاشەکەوت کرا و پشتڕاست کرایەوە.';
- }catch{if(f.isConnected)msg.textContent='گۆڕانکاری پشتڕاست نەکرایەوە. لیستەکە نوێ بکەرەوە.';}finally{buttons.forEach(b=>b.disabled=false);}
+  if(await api('/rest/v1/rpc/am_i_admin','POST',{},access)!==true)throw Error('role');
+  let updated;
+  if(next==='rejected'){
+   const result=await api('/rest/v1/rpc/reject_listing_with_fields','POST',{p_listing:x.id,p_fields:fields,p_note:note||null},access);
+   if(result!==x.id)throw Error('verify');
+   const rows=await api('/rest/v1/listings?id=eq.'+encodeURIComponent(x.id)+'&select=id,status','GET',undefined,access);
+   const feedback=await api('/rest/v1/listing_review_feedback?listing_id=eq.'+encodeURIComponent(x.id)+'&select=fields,note&order=created_at.desc&limit=1','GET',undefined,access);
+   if(rows.length!==1||rows[0].status!=='rejected'||feedback.length!==1||JSON.stringify(feedback[0].fields)!==JSON.stringify(fields)||(feedback[0].note||'')!==note)throw Error('verify');
+   updated=rows[0];
+  }else{
+   const res=await fetch(URLBASE+'/rest/v1/listings?id=eq.'+encodeURIComponent(x.id)+'&status=eq.pending',{method:'PATCH',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({status:next}),cache:'no-store'});
+   if(!res.ok)throw Error('update');const rows=await res.json();if(rows.length!==1||rows[0].id!==x.id||rows[0].status!==next)throw Error('verify');updated=rows[0];
+  }
+  if(page!=='posts'||token!==access||!f.isConnected)return;
+  realPosts[i]={...x,...updated};realPostDetail(i);document.getElementById('postMsg').textContent=next==='rejected'?'پۆست گەڕێندرایەوە و خانە هەڵەکان پاشەکەوت کران.':'پاشەکەوت کرا و پشتڕاست کرایەوە.';
+ }catch{if(f.isConnected)msg.textContent='گۆڕانکاری پشتڕاست نەکرایەوە. لیستەکە نوێ بکەرەوە.';}finally{if(f.isConnected){buttons.forEach(b=>b.disabled=false);syncReviewSelection(f);}}
 }
 let realShops=[];
 async function loadRealShops(){
