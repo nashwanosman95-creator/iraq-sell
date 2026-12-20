@@ -19,6 +19,43 @@
 .tech-specs .spec-value a{color:#ffcf23;text-decoration:underline;text-underline-offset:3px}
 .tech-specs .spec-group:last-child{margin-bottom:0}
 @media(max-width:350px){.tech-specs .spec-group{padding-inline:8px}.tech-specs .spec-row{gap:7px;grid-template-columns:minmax(0,36%) minmax(0,1fr)}.tech-specs .spec-label{font-size:11px}.tech-specs .spec-value{font-size:12px}}
+
+/* Approved compact catalog detail — scoped to this screen only. */
+.catalog-detail{direction:rtl;min-width:0}
+.catalog-detail .cd-hero{display:flex;align-items:center;gap:14px;padding:12px;background:#1b1d20;border:1px solid #2d2e31;border-radius:16px}
+#app .catalog-detail .cd-hero>.photo{flex:0 0 40%;width:40%;height:auto;aspect-ratio:1/1.12;border-radius:12px;min-width:0;display:flex;align-items:center;justify-content:center;background:#f1f1f1}
+#app .catalog-detail .cd-hero>.photo img{object-fit:contain;max-width:100%;max-height:100%;background:#f1f1f1}
+.catalog-detail .cd-info{flex:1;min-width:0;text-align:right}
+.catalog-detail .cd-brand{font-size:12px;color:#a6a8ae;font-weight:600}
+.catalog-detail .cd-name{font-size:clamp(17px,4.6vw,22px);font-weight:850;line-height:1.25;margin:5px 0 9px;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.catalog-detail .cd-small{color:#a5a6aa;font-size:11px}
+.catalog-detail .cd-price{color:#ffd026;font-weight:900;font-size:clamp(17px,4.7vw,23px);line-height:1.35;margin:3px 0;direction:ltr;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.catalog-detail .cd-variants{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;direction:ltr}
+.catalog-detail .cd-variant{flex:1 1 66px;padding:8px 4px;background:#232528;color:#aaa;border:1px solid #383a3e;border-radius:8px;font-size:11px;min-height:38px;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.catalog-detail .cd-variant[aria-pressed=true]{color:#ffd026;background:#332d17;border-color:#e8b921;font-weight:800}
+.catalog-detail .cd-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:7px;margin:13px 0;direction:ltr}
+.catalog-detail .cd-tile{background:#1b1d20;border:1px solid #2b2d31;border-radius:11px;text-align:center;padding:12px 3px;min-width:0}
+.catalog-detail .cd-tile strong{font-size:14px;font-weight:850;color:#ffd026;display:block;line-height:1.35;overflow-wrap:anywhere}
+.catalog-detail .cd-tile span{display:block;color:#a9abb0;font-size:10px;margin-top:4px}
+.catalog-detail .cd-tabs{display:flex;border-bottom:1px solid #353638;margin:18px 0 12px;gap:12px}
+.catalog-detail .cd-tab{flex:1;background:transparent;border:0;color:#989ba1;font-size:13px;font-weight:750;padding:10px 2px;min-height:42px;border-bottom:2px solid transparent;border-radius:0}
+.catalog-detail .cd-tab[aria-pressed=true]{color:#ffd026;border-bottom-color:#ffd026}
+.catalog-detail .cd-pane[hidden]{display:none!important}
+.catalog-detail .tech-specs{margin:0;padding:0;border:0}
+.catalog-detail .tech-specs .spec-group{padding:0;background:#1b1d20;overflow:hidden;border:1px solid #2b2d31;border-radius:12px;margin:0 0 10px}
+.catalog-detail .tech-specs .spec-group h4{margin:0;padding:9px 12px;background:#222428;color:#ffd026;font-size:13px;font-weight:750;display:flex;align-items:center;gap:8px}
+.catalog-detail .tech-specs .spec-group h4:before{content:'';width:3px;height:15px;border-radius:2px;background:#ffd026;flex-shrink:0}
+.catalog-detail .tech-specs .spec-row{grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:6px;padding:10px 12px;border-bottom:0;border-top:1px solid #303135;align-items:center}
+.catalog-detail .tech-specs .spec-label{font-size:12px;color:#a9abb0;font-weight:500}
+.catalog-detail .tech-specs .spec-value{font-size:12px;font-weight:650;color:#fff;text-align:left}
+.catalog-detail .tech-specs .spec-value[dir=rtl]{text-align:right}
+.catalog-detail .cd-source{padding:9px 5px;text-align:center;font-size:11px;color:#a5a6aa;overflow-wrap:anywhere}
+.catalog-detail .cd-source a{color:#ffd026;text-decoration:none}
+.catalog-detail .cd-shop-summary{border:1px solid #2b2d31;border-radius:12px;background:#1c1e21;padding:16px 12px;text-align:center;margin-bottom:10px}
+.catalog-detail .cd-shop-summary h3{font-size:15px;margin-bottom:7px}
+.catalog-detail .cd-shop-summary p{margin:8px 0}
+.catalog-detail button.cd-back{margin-top:12px}
+@media(max-width:350px){.catalog-detail .cd-hero{gap:9px;padding:9px}.catalog-detail .cd-variant{font-size:10px;padding:7px 3px}.catalog-detail .cd-price{font-size:17px}.catalog-detail .tech-specs .spec-row{padding:9px 8px}.catalog-detail .cd-tile strong{font-size:12px}}
 </style></head><body><main id="app"></main><nav id="nav"></nav><script>
 const LIVE_URL="https://rbposrervfienjdnjukz.supabase.co", LIVE_KEY="sb_publishable_afHYEBxu5l4qT5MgTrMJkQ_GI8q8AvB";
 const cities=['سلێمانی','هەولێر','دهۆک','کەرکووک','هەڵەبجە','بەغدا','بەسرە','مووسڵ','نەجەف','کەربەلا'];
@@ -267,10 +304,11 @@ function rrpDetails(v){return ['IQD','USD'].filter(c=>positive(v?.['rrp_'+c.toLo
 offerText=function(v){let o=bestOffer(v);return o?'بەردەستە: '+money(o.price,o.currency)+' · '+esc(inventoryShop(o).name):'بەردەستبوون پشتڕاست نەکراوەتەوە'}
 function displayMemory(v,m){return v?memory(v):String(m?.specs?.Storage||m?.specs?.Memory||'')}
 function specValue(v){if(Array.isArray(v))return v.map(specValue).join(' · ');if(v&&typeof v==='object')return Object.entries(v).map(([k,x])=>k+': '+specValue(x)).join(' · ');return String(v??'')}
-specDetails=function(m,v=null){
+specDetails=function(m,v=null,compact=false){
   const labels={Display:'شاشە','Display size/type':'جۆر و قەبارەی شاشە','Refresh rate':'ڕێژەی نوێبوونەوە',Chipset:'پرۆسێسەر',Processor:'پرۆسێسەر',Battery:'پاتری',Charging:'شەحنکردن','Rear camera':'کامێرای پشتەوە','Front camera':'کامێرای پێشەوە',Camera:'کامێرا',Storage:'بیرگە (Storage)',RAM:'RAM',OS:'سیستەم',Network:'تۆڕ',SIM:'SIM',Dimensions:'قەبارە',Weight:'کێش',Colors:'ڕەنگەکان','IP rating':'پاراستنی ئاو و تۆز','Model code':'کۆدی مۆدێل','Variant note':'تێبینی جۆر','RAM note':'تێبینی RAM','Other specifications':'تایبەتمەندیی تر',Compatibility:'گونجاوی',Source:'سەرچاوەی زانیاری','Variant source':'سەرچاوەی جۆر','Battery source':'سەرچاوەی پاتری'};
   const entries=Object.entries(m?.specs||{}).filter(([k,x])=>x!=null&&specValue(x).trim()).map(([key,value])=>({key,label:labels[key]||key,value:specValue(value)})),known=new Set(entries.map(x=>x.key));
   const selected=[];
+  if(compact){const display=entries.find(x=>x.key==='Display');if(display){const parts=display.value.split(/\s+·\s+/);if(parts.length===3&&/\d.*(?:mm|inch|["″])/i.test(parts[0])&&/OLED|AMOLED|LCD|IPS|TFT/i.test(parts[1])&&/\d+\s*[x×*]\s*\d+/i.test(parts[2])){const idx=entries.indexOf(display);entries.splice(idx,1,{key:'Display dimensions',label:'قەبارەی شاشە',value:parts[0]},{key:'Display technology',label:'جۆری شاشە',value:parts[1]},{key:'Display resolution',label:'ڕوونی شاشە',value:parts[2]});}}}
   if(v?.ram_gb!=null&&Number(v.ram_gb)>0)selected.push({key:'RAM',label:'RAM',value:String(v.ram_gb)+' GB',selected:true});
   if(v?.storage_gb!=null&&Number(v.storage_gb)>0)selected.push({key:'Storage',label:'بیرگە (Storage)',value:String(v.storage_gb)+' GB',selected:true});
   for(const x of entries){if(selected.some(s=>s.key===x.key)){x.label+=' (زانیاری مۆدێل)';}}
@@ -278,19 +316,38 @@ specDetails=function(m,v=null){
   const row=(x,source=false)=>{let valueHTML=esc(x.value);if(source){try{const url=new URL(x.value);if(url.protocol==='https:')valueHTML='<a href="'+esc(url.href)+'" target="_blank" rel="noopener noreferrer">'+esc(url.hostname)+'</a>';}catch{}}else{valueHTML=x.value.split(/\s+·\s+/).map(part=>'<span dir="auto">'+esc(part)+'</span>').join('');}return '<div class="spec-row"><dt class="spec-label" dir="rtl">'+esc(x.label)+'</dt><dd class="spec-value" dir="auto">'+valueHTML+'</dd></div>';};
   const group=(title,items,source=false)=>items.length?'<section class="spec-group"><h4>'+esc(title)+'</h4><dl class="spec-list">'+items.map(x=>row(x,source)).join('')+'</dl></section>':'';
   const groups=[['هێز و بیرگە',['RAM','Storage','Chipset','Processor','OS','RAM note']],['شاشە',['Display','Display size/type','Refresh rate']],['پاتری و شەحنکردن',['Battery','Charging']],['کامێرا',['Rear camera','Front camera','Camera']],['پەیوەندی و دیزاین',['SIM','Network','IP rating','Weight','Dimensions','Colors','Model code','Compatibility']],['زانیاری تر',['Variant note','Other specifications']]];
-  let body=groups.map(([title,keys])=>{const items=keys.flatMap(key=>specs.filter(x=>x.key===key));items.forEach(x=>used.add(x));return group(title,items);}).join('');
-  body+=group('زانیاری تر',specs.filter(x=>!used.has(x)));body+=group('سەرچاوەکان',sources,true);
-  return '<section class="tech-specs" aria-label="زانیاری تەکنیکی"><h3>زانیاری تەکنیکی</h3>'+(body||'<p class="notice">زانیاری تەکنیکی هێشتا تۆمار نەکراوە</p>')+'</section>';
+  const compactGroups=[['شاشە',['Display technology','Display dimensions','Display resolution','Display','Display size/type','Refresh rate']],['هێز و بیرگە',['Chipset','Processor','RAM','Storage','OS','RAM note']],['کامێرا',['Rear camera','Front camera','Camera']],['پاتری و پەیوەندی',['Battery','Charging','SIM','Network','IP rating','Weight','Dimensions','Colors','Model code','Compatibility']],['زانیاری تر',['Variant note','Other specifications']]];
+  let body=(compact?compactGroups:groups).map(([title,keys])=>{const items=keys.flatMap(key=>specs.filter(x=>x.key===key));items.forEach(x=>used.add(x));return group(title,items);}).join('');
+  body+=group('زانیاری تر',specs.filter(x=>!used.has(x)));if(compact){body+=sources.map(x=>{let content=esc(x.value);try{const url=new URL(x.value);if(url.protocol==='https:')content='<a href="'+esc(url.href)+'" target="_blank" rel="noopener noreferrer">'+esc(url.hostname)+'</a>';}catch{}return '<div class="cd-source">'+esc(x.label)+': '+content+'</div>';}).join('');}else body+=group('سەرچاوەکان',sources,true);
+  return '<section class="tech-specs" aria-label="زانیاری تەکنیکی">'+(compact?'':'<h3>زانیاری تەکنیکی</h3>')+(body||'<p class="notice">زانیاری تەکنیکی هێشتا تۆمار نەکراوە</p>')+'</section>';
 }
 const categoryMatches=(m,c)=>c===0?['Mobile','Other'].includes(m.category):c===2?['Audio','Headphone'].includes(m.category):m.category===['Mobile','Pad','Headphone','Watch','Pen'][c];
 brandPage=function(b){selectedBrand=b;const first=[0,1,2,3,4].find(c=>liveModels.some(m=>modelBrand(m)===b&&categoryMatches(m,c)));brandCategory=first??0;brandTab='catalog';brandQuery='';brandPageNumber=1;go('brand')};
 drawBrandModels=function(){let host=byId('brandResults'),pages=byId('brandPages'),q=brandQuery.trim().toLowerCase(),list,draw;const matches=m=>(q||categoryMatches(m,brandCategory))&&m.name.toLowerCase().includes(q);if(brandTab==='used'){list=used.filter(a=>a[0]===selectedBrand&&matches(a.m));draw=a=>card(a,'used')}else{list=liveModels.filter(m=>modelBrand(m)===selectedBrand&&matches(m));draw=m=>{let v=chosenVariant(m);return `<article class="card" role="button" tabindex="0" onclick="modelDetail(${liveModels.indexOf(m)})" onkeydown="if(event.key==='Enter')this.click()">${productPhoto(m)}<b>${esc(m.name)}</b><small>${esc(displayMemory(v,m))}</small><small class="right">هەرزانترین نرخی دوکان</small><div class="yellow">${offerText(v)}</div></article>`}}let total=Math.ceil(list.length/6);brandPageNumber=Math.max(1,Math.min(brandPageNumber,total||1));host.innerHTML=list.slice((brandPageNumber-1)*6,brandPageNumber*6).map(draw).join('')||'<p class="empty-live">هیچ مۆدێلێک نەدۆزرایەوە</p>';pages.innerHTML=total>1?Array.from({length:total},(_,i)=>`<button class="${brandPageNumber===i+1?'gold':''}" onclick="brandPageNumber=${i+1};drawBrandModels();document.querySelector('.brand-tabs').scrollIntoView({block:'start'})">${i+1}</button>`).join(''):''};
 function offerSummary(vs){let rows=vs.flatMap(verifiedOffers);if(!rows.length)return '<p class="notice">هێشتا هیچ دوکانێکی پەسەندکراو بەردەستبوونی تۆمار نەکردووە.</p>';let count=new Set(rows.map(l=>String(l.shop_id))).size;return '<small>'+count+' دوکان بەردەستیانە</small>'+['IQD','USD'].map(currency=>{let o=rows.filter(l=>l.currency===currency).sort(offerSort)[0];return o?'<p class="yellow">هەرزانترین: '+money(o.price,currency)+' · '+esc(inventoryShop(o).name)+' · '+esc(memory(variantById.get(String(o.variant_id))))+'</p>':''}).join('')}
-modelDetail=function(i){let m=liveModels[i];if(!m)return;let c=byId('content'),vs=modelVariants(m);c.innerHTML=heading(m.name)+`<div class="panel product-detail-panel">${productPhoto(m)}<h2>${esc(m.name)}</h2><small>${esc(modelBrand(m))}</small>${specDetails(m)}</div><div class="panel stack"><h3 class="right">بەردەستبوون و هەرزانترین نرخ</h3>${offerSummary(vs)}</div><div class="grid">${vs.map(v=>{let a=prices.find(a=>String(a.v.id)===String(v.id));return a?card(a,'prices'):''}).join('')||'<p class="empty-live">ڤێرژنی نرخی ناوخۆ هێشتا تۆمار نەکراوە</p>'}</div><button class="full" onclick="go('brand')">گەڕانەوە</button>`;window.scrollTo(0,0)};
+modelDetail=function(i){const m=liveModels[i];if(m)renderCatalogDetail(m,chosenVariant(m),()=>go('brand'),'specs','brand')};
 let offerBack=null;
 function offerList(v){let rows=verifiedOffers(v);if(!rows.length)return '<p class="notice">بەردەستبوون پشتڕاست نەکراوەتەوە؛ هێشتا هیچ دوکانێک بەردەستی تۆمار نەکردووە.</p>';return ['IQD','USD'].map(currency=>{const group=rows.filter(l=>l.currency===currency);return !group.length?'':`<div class="panel stack"><h3 class="right">هەرزانترین نرخی ${currency}</h3>${group.map((l,i)=>{let s=inventoryShop(l);return `<button class="full panel row" data-offer-id="${esc(l.id)}"><span><b>${esc(s.name)}</b><small>${esc(s.city||'')} · ${esc(s.address||'')}</small><small>بەردەستە${i===0?' · هەرزانترین':''}${l.device_condition?' · '+esc(l.device_condition):''}</small></span><span class="yellow">${money(l.price,l.currency)} ›</span></button>`}).join('')}</div>`}).join('')}
 function bindOffers(host,back){host.querySelectorAll('[data-offer-id]').forEach(el=>el.onclick=()=>openOfferDetail(el.dataset.offerId,back))}
-function renderVariantDetail(v,back){let m=modelById.get(String(v.model_id));if(!m)return;const c=byId('content');c.innerHTML=heading(m.name)+`<div class="panel product-detail-panel">${productPhoto(m)}<h2>${esc(m.name)}</h2><small>${esc(memory(v))}</small><small class="right">نرخی فەرمی فرۆشتن</small><div class="price">${rrpDetails(v)}</div>${specDetails(m,v)}</div><div class="panel"><h3 class="right">دوکانە بەردەستەکان</h3>${offerSummary([v])}</div>${offerList(v)}<button class="full" id="variantBack">گەڕانەوە</button>`;byId('variantBack').onclick=back;bindOffers(c,()=>renderVariantDetail(v,back));window.scrollTo(0,0)}
+function compactHighlights(m,v){
+  const values=[],specs=m?.specs||{},add=(label,value)=>{if(value)values.push([label,value])};
+  if(positive(v?.ram_gb))add('RAM',String(v.ram_gb)+' GB');else if(/^\d+(?:\.\d+)?\s*(?:GB|MB)$/i.test(specValue(specs.RAM).trim()))add('RAM',specValue(specs.RAM));
+  if(positive(v?.storage_gb))add('Storage',String(v.storage_gb)+' GB');else if(/^\d+(?:\.\d+)?\s*(?:TB|GB|MB)$/i.test(specValue(specs.Storage).trim()))add('Storage',specValue(specs.Storage));
+  const rate=specValue(specs['Refresh rate']).trim().match(/^(?:up to\s+)?\d+(?:\.\d+)?\s*Hz/i);if(rate)add('شاشە',rate[0]);
+  const battery=specValue(specs.Battery).trim().match(/^(\d[\d,]*(?:\.\d+)?)\s*mAh\b/i);if(battery)add('mAh',battery[1]);
+  return values.length?'<div class="cd-quick">'+values.map(([label,value])=>'<div class="cd-tile"><strong dir="ltr">'+esc(value)+'</strong><span>'+esc(label)+'</span></div>').join('')+'</div>':'';
+}
+function renderCatalogDetail(m,v,back,tab='specs',mode='price',scroll=true){
+  const c=byId('content'),vs=modelVariants(m);if(v&&!vs.some(x=>String(x.id)===String(v.id)))v=null;
+  const variants=vs.map((x,i)=>'<button type="button" class="cd-variant" data-cd-variant="'+i+'" aria-pressed="'+(v&&String(x.id)===String(v.id)?'true':'false')+'">'+esc(memory(x))+'</button>').join('');
+  const selectedSummary=offerSummary(v?[v]:[]),list=v?offerList(v):'<p class="notice">ڤێرژنی نرخی ناوخۆ هێشتا تۆمار نەکراوە</p>';
+  const allSummary=mode==='brand'&&vs.length>1?'<div class="cd-shop-summary"><h3>بەردەستبوون و هەرزانترین نرخ بۆ هەموو ڤێرژنەکان</h3>'+offerSummary(vs)+'</div>':'';
+  c.innerHTML='<section class="catalog-detail" aria-label="'+esc(m.name)+'"><div class="cd-hero">'+productPhoto(m)+'<div class="cd-info"><div class="cd-brand">'+esc(modelBrand(m))+'</div><h2 class="cd-name">'+esc(m.name)+'</h2><div class="cd-small">نرخی فەرمی فرۆشتن</div><div class="cd-price">'+esc(v?rrpDetails(v):'نرخ تۆمار نەکراوە')+'</div>'+(variants?'<div class="cd-variants" aria-label="RAM / Storage">'+variants+'</div>':'')+'</div></div>'+compactHighlights(m,v)+'<div class="cd-tabs"><button type="button" class="cd-tab" data-cd-tab="specs" aria-pressed="'+(tab==='specs')+'">زانیاری تەکنیکی</button><button type="button" class="cd-tab" data-cd-tab="shops" aria-pressed="'+(tab==='shops')+'">دوکانە بەردەستەکان</button></div><div class="cd-pane" data-cd-pane="specs" '+(tab==='specs'?'':'hidden')+'>'+specDetails(m,v,true)+'</div><div class="cd-pane" data-cd-pane="shops" '+(tab==='shops'?'':'hidden')+'><div class="cd-shop-summary"><h3>دوکانە بەردەستەکان</h3>'+selectedSummary+'</div>'+ (v&&verifiedOffers(v).length?list:(v?'':list))+allSummary+'</div><button type="button" class="full cd-back" id="variantBack">گەڕانەوە</button></section>';
+  const root=c.querySelector('.catalog-detail');root.querySelectorAll('[data-cd-tab]').forEach(el=>el.onclick=()=>{tab=el.dataset.cdTab;root.querySelectorAll('[data-cd-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cdTab===tab)));root.querySelectorAll('[data-cd-pane]').forEach(p=>p.hidden=p.dataset.cdPane!==tab)});
+  root.querySelectorAll('[data-cd-variant]').forEach(el=>el.onclick=()=>{const next=vs[Number(el.dataset.cdVariant)];if(next)renderCatalogDetail(m,next,back,tab,mode,false)});
+  byId('variantBack').onclick=back;bindOffers(root,()=>renderCatalogDetail(m,v,back,'shops',mode));if(scroll)window.scrollTo(0,0);
+}
+function renderVariantDetail(v,back){const m=modelById.get(String(v.model_id));if(m)renderCatalogDetail(m,v,back)}
 const detailBeforeCatalog=detail;
 detail=function(t,i){if(t!=='prices')return detailBeforeCatalog(t,i);const a=prices[i];if(!a)return;const m=a.m,back=current==='brand'?()=>modelDetail(liveModels.indexOf(m)):()=>go('prices');renderVariantDetail(a.v,back)};
 function openOfferDetail(id,back){let l=allListings.find(l=>String(l.id)===String(id)),v=l&&variantById.get(String(l.variant_id));if(!v||!verifiedOffers(v).some(x=>String(x.id)===String(id))){alert('بەردەستبوونی ئەم پۆستە پشتڕاست نەکراوەتەوە.');back();return;}let m=modelById.get(String(v.model_id)),s=inventoryShop(l),c=byId('content');c.innerHTML=heading(m.name)+`<div class="panel stack product-detail-panel">${productPhoto(m,l)}<h2>${esc(m.name)}</h2><small>${esc(memory(v))}</small><b>بەردەستە لە ${esc(s.name)}</b><small>${esc(s.city||'')} · ${esc(s.address||'')}</small><div class="price">${money(l.price,l.currency)}</div>${[['دۆخ',l.device_condition],['ڕەنگ',l.color],['SIM',l.sim],['ناوچە',l.region_code],['گەرەنتی',l.warranty]].filter(x=>x[1]).map(([k,val])=>'<small>'+k+': '+esc(val)+'</small>').join('')}<button id="offerBuy" class="gold full">داواکاری کڕین</button><div id="offerContact" class="stack"></div><button id="offerReport">ڕاپۆرت</button><p id="actionStatus" class="notice" role="status"></p>${specDetails(m,v)}</div><button class="full" id="offerBack">گەڕانەوە</button>`;byId('offerBuy').onclick=()=>openPurchase(l);byId('offerReport').onclick=()=>openReport(l);byId('offerBack').onclick=back;loadPublicContact(l,byId('offerContact'));window.scrollTo(0,0)}
