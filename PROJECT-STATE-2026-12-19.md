@@ -58,3 +58,11 @@ No user passwords or secret keys included.
 - Released only admin20.html and kurd1-pilot.html to main atomically via release-2026-12-19-review at f33068da3e7bd19d83025a96e5ece63efc52d896. All other main files unchanged. Published page source checked for new review/correction functions; Kurd1 loaded public catalog/prices, existing Nashwan Phone shop, and Admin20 displayed owner login.
 - Live URLs: https://nashwanosman95-creator.github.io/iraq-sell/kurd1-pilot.html and https://nashwanosman95-creator.github.io/iraq-sell/admin20.html.
 - Next: authenticated end-to-end test with a dedicated test post, not the existing real listing. Do not share passwords or touch unrelated sections. Keep all checkpoints.
+
+
+## 2026-12-20 — deployed database workflow verification
+- Main remains f33068da3e7bd19d83025a96e5ece63efc52d896; approved versions retained. No application code, production schema, or existing data edited during this verification.
+- Ran two isolated, explicitly rolled-back transactions using real deployed RPCs, RLS policies and triggers, with synthetic, uncommitted identities, posts and stock metadata. Actual used submission, admin rejection, exact optional-note feedback, private seller notification, unauthorized-user isolation, direct and RPC unmarked-field rejection, same-ID correction, pending edit guard, self-approval denial, admin approval, five-day expiry and guest visibility all passed.
+- Actual shop stock submission, review of stock quantity, rejection of zero quantity, correction of the same listing, preservation of price/currency/condition/region, admin approval and stock visibility to guests all passed. Storage metadata was synthetic and rolled back; physical upload and authenticated browser UI remain untested.
+- Existing row content fingerprints and counts matched 19/19 tables before and after (all 16 public tables, 2 Storage metadata tables, auth.users); all synthetic users, posts, shop and metadata were rolled back. Existing records remain: 18 brands, 121 models, 178 variants, 5 ads, 1 shop, 1 listing, 1 auth user, 6 Storage objects.
+- Next: authenticated browser UI flow with a deliberately designated test listing, followed by the remaining admin modules. No credentials stored or shared. This checkpoint is not a full database or binary storage backup.
